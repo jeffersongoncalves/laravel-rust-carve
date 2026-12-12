@@ -1,0 +1,19 @@
+[package]
+name = "jeffersongoncalves-laravel-rust-carve"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Carve markup for Laravel for Rust: named render profiles, a validation rule (preset, strict, lint, max length) and plain-text excerpts, on carve-lang"
+license = "MIT"
+repository = "https://github.com/jeffersongoncalves/laravel-rust-carve"
+keywords = ["laravel", "carve", "markup", "markdown", "html"]
+
+[lib]
+name = "laravel_rust_carve"
+
+[dependencies]
+carve-lang = "0.2.0"
+laravel-rust = { version = "0.2.0", default-features = false }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
