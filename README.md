@@ -2,6 +2,10 @@
 
 # Laravel Rust Carve
 
+[![Release](https://img.shields.io/github/v/release/jeffersongoncalves/laravel-rust-carve?style=flat-square)](https://github.com/jeffersongoncalves/laravel-rust-carve/releases)
+[![Tests](https://img.shields.io/github/actions/workflow/status/jeffersongoncalves/laravel-rust-carve/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/jeffersongoncalves/laravel-rust-carve/actions/workflows/tests.yml)
+[![License](https://img.shields.io/github/license/jeffersongoncalves/laravel-rust-carve?style=flat-square)](LICENSE.md)
+
 [Carve](https://markup-carve.github.io/carve/) markup for [Laravel for Rust](https://laravel.com/rust/docs): named render profiles, a validation rule (preset, strict, lint, max length) and a plain-text excerpt.
 
 A Rust take on [markup-carve/laravel-carve](https://github.com/markup-carve/laravel-carve), built on [carve-lang](https://crates.io/crates/carve-lang) (carve-rs), the base of [filament-carve](https://github.com/jeffersongoncalves/filament-carve). Same design as [laravel-go-carve](https://github.com/jeffersongoncalves/laravel-go-carve).
