@@ -1,11 +1,11 @@
-use carve::api::{HeadingIds, Options};
+use carve::api::{HeadingIds, RenderOptions};
 use laravel::config::Env;
 use laravel::testing::prelude::*;
 use laravel_rust_carve::{Carve, CarveConfig, CarveServiceProvider, Error, Rule};
 
 #[tokio::test]
 async fn render_profiles() {
-    let mut plain_headings = Options::default();
+    let mut plain_headings = RenderOptions::default();
     plain_headings.heading_ids = HeadingIds::Off;
     let app = Application::configure()
         .replace_env(Env::default())

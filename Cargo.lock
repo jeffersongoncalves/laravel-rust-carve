@@ -372,9 +372,9 @@ dependencies = [
 
 [[package]]
 name = "carve-lang"
-version = "0.2.0"
+version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "14f516bdfd07938a5340d08b1ca53624e1307d3489d1dac818f39761502f1eea"
+checksum = "cd4e931e485c268dbc7603620aafe3544ed9604a4081fafff68560510d54e8b4"
 dependencies = [
  "aho-corasick",
  "bumpalo",
@@ -385,6 +385,7 @@ dependencies = [
  "html5ever",
  "libc",
  "markup5ever_rcdom",
+ "memchr",
  "regex",
  "regex-syntax",
  "serde",
@@ -553,9 +554,9 @@ dependencies = [
 
 [[package]]
 name = "comrak"
-version = "1.2.0"
+version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a253d04a12dff46b9ff641890e76bad5f6475afa891faac93d736a04fed5804e"
+checksum = "dc179d5a9febc067dc026c37f750662d63cafa8f35ebe6ff797acb44d38e195f"
 dependencies = [
  "caseless",
  "entities",

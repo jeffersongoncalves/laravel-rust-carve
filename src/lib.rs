@@ -6,9 +6,9 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
-use carve::api::{self, LintOptions};
-pub use carve::api::{HeadingIds, Options, Profile};
-use carve::export::{self, ExportOptions};
+use carve::api::{self, LintOptions, ParseOptions};
+pub use carve::api::{HeadingIds, Profile, RenderOptions};
+use carve::export::{self, PlainTextExportOptions};
 use laravel::config::{Config, Env};
 use laravel::container::Registrar;
 use laravel::foundation::ServiceProvider;
@@ -16,7 +16,7 @@ use laravel::foundation::ServiceProvider;
 pub use carve::api::Entry;
 
 /// Why a call failed.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum Error {
     /// No profile by that name.
@@ -47,26 +47,26 @@ impl From<api::Error> for Error {
 
 pub type Result<T> = std::result::Result<T, Error>;
 
-/// The profiles (carve-lang `Options` by name) and the default one's name.
+/// The profiles (carve-lang `RenderOptions` by name) and the default one's name.
 #[derive(Debug, Clone)]
 pub struct CarveConfig {
     /// `CARVE_DEFAULT_PROFILE`, default `default`.
     pub default: String,
-    pub profiles: BTreeMap<String, Options>,
+    pub profiles: BTreeMap<String, RenderOptions>,
 }
 
 impl Default for CarveConfig {
     /// laravel-carve's profiles: `default` (raw HTML escaped), `comment` (the comment preset) and
     /// `trusted` (raw HTML allowed: only for content you trust).
     fn default() -> Self {
-        let mut comment = Options::default();
+        let mut comment = RenderOptions::default();
         comment.profile = Profile::Comment;
-        let mut trusted = Options::default();
+        let mut trusted = RenderOptions::default();
         trusted.raw_html = true;
         Self {
             default: "default".to_owned(),
             profiles: BTreeMap::from([
-                ("default".to_owned(), Options::default()),
+                ("default".to_owned(), RenderOptions::default()),
                 ("comment".to_owned(), comment),
                 ("trusted".to_owned(), trusted),
             ]),
@@ -104,7 +104,7 @@ impl Carve {
         &self.config
     }
 
-    fn profile(&self, name: Option<&str>) -> Result<&Options> {
+    fn profile(&self, name: Option<&str>) -> Result<&RenderOptions> {
         let name = name.unwrap_or(&self.config.default);
         self.config
             .profiles
@@ -128,8 +128,8 @@ impl Carve {
     ///
     /// The engine refusing.
     pub fn plain_text(&self, source: &str) -> Result<String> {
-        let tree = api::parse(source, &Options::default())?;
-        let text = export::to_plain_text(&tree, &ExportOptions::default())?;
+        let tree = api::parse(source, &ParseOptions::default())?;
+        let text = export::to_plain_text(&tree, &PlainTextExportOptions::default())?;
         Ok(text.output.trim().to_owned())
     }
 
@@ -140,8 +140,9 @@ impl Carve {
     /// The engine refusing.
     pub fn lint(&self, source: &str) -> Result<Vec<Entry>> {
         Ok(api::lint(source, &LintOptions::default())?
+            .diagnostics
             .into_iter()
-            .filter(|e| e.channel == "lint")
+            .filter(|e| e.channel.as_str() == "lint")
             .collect())
     }
 
@@ -159,14 +160,15 @@ impl Carve {
         if rule.max_length > 0 && source.chars().count() > rule.max_length {
             return invalid(format!("must not exceed {} characters", rule.max_length));
         }
-        let mut options = Options::default();
+        let mut options = RenderOptions::default();
         if let Some(preset) = &rule.preset {
-            options.profile =
-                Profile::from_name(preset).ok_or_else(|| Error::UnknownProfile(preset.clone()))?;
+            options.profile = preset
+                .parse::<Profile>()
+                .map_err(|_| Error::UnknownProfile(preset.clone()))?;
         }
         let rendered = api::render_with_diagnostics(source, &options)?;
         for entry in &rendered.diagnostics {
-            if entry.code.starts_with("profile-") {
+            if entry.code.as_str().starts_with("profile-") {
                 return invalid(format!(
                     "markup is not allowed by the {} preset",
                     rule.preset.as_deref().unwrap_or("full")
@@ -189,7 +191,7 @@ impl Carve {
 /// [`profile`](Self::profile).
 #[derive(Default)]
 pub struct CarveServiceProvider {
-    profiles: Vec<(String, Options)>,
+    profiles: Vec<(String, RenderOptions)>,
 }
 
 impl CarveServiceProvider {
@@ -200,7 +202,7 @@ impl CarveServiceProvider {
 
     /// Adds (or replaces) a profile.
     #[must_use]
-    pub fn profile(mut self, name: impl Into<String>, options: Options) -> Self {
+    pub fn profile(mut self, name: impl Into<String>, options: RenderOptions) -> Self {
         self.profiles.push((name.into(), options));
         self
     }

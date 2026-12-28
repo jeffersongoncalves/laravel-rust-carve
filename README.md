@@ -31,12 +31,12 @@ providers.add(CarveServiceProvider::new());
 |---|---|---|
 | `CARVE_DEFAULT_PROFILE` | `default` | Profile used when none is named |
 
-Profiles are carve-lang `Options` by name. Out of the box: `default` (raw HTML escaped), `comment` (the comment preset: headings, images and raw blocks degrade to text) and `trusted` (raw HTML allowed: only for content you trust).
+Profiles are carve-lang `RenderOptions` by name. Out of the box: `default` (raw HTML escaped), `comment` (the comment preset: headings, images and raw blocks degrade to text) and `trusted` (raw HTML allowed: only for content you trust).
 
 ```rust
-use laravel_rust_carve::{HeadingIds, Options};
+use laravel_rust_carve::{HeadingIds, RenderOptions};
 
-let mut docs = Options::default();
+let mut docs = RenderOptions::default();
 docs.heading_ids = HeadingIds::AsciiLower;
 providers.add(CarveServiceProvider::new().profile("docs", docs));
 ```
